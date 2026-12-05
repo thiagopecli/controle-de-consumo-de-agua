@@ -1567,9 +1567,9 @@ def exportar_graficos_consumo_pdf(request):
     elements.append(Spacer(1, 0.4*inch))
     
     # Lotes com excedente mensal
-    elements.append(Paragraph(f"⚠️ Lotes com consumo mensal acima de {LIMITE_MENSAL_LITROS:,.0f} L", heading_style))
+    elements.append(Paragraph(f"Lotes com consumo mensal acima de {LIMITE_MENSAL_LITROS:,.0f} L", heading_style))
 
-    top_data = [['Posição', 'Lote', 'Mês de Referência', 'Maior Consumo Mensal (L)', 'Taxa estimada']]
+    top_data = [['Posição', 'Lote', 'Mês de Referência', 'Consumo Mensal (L)', 'Taxa estimada']]
     if lotes_acima_limite_lista:
         for idx, item in enumerate(lotes_acima_limite_lista, 1):
             top_data.append([
