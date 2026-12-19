@@ -1,41 +1,49 @@
 {% extends 'consumo/base.html' %}
 
-{% block title %}Entrar - Sistema de Controle de Agua{% endblock %}
+{% block title %}Entrar - Sistema de Controle de Água{% endblock %}
 
 {% block content %}
-<div class="registrar-leitura-page" style="max-width: 560px; margin: 0 auto;">
-    <h2>Entrar no sistema</h2>
+<section class="auth-page" aria-labelledby="login-heading">
+    <div class="auth-card">
+        <div class="auth-header">
+            <img src="/static/img/logo.jpeg" alt="Condomínio Pedra de Inoã" class="auth-logo">
+            <h2 id="login-heading" class="auth-title">Entrar no sistema</h2>
+            <p class="auth-subtitle">Acesse sua conta para acompanhar e gerenciar o consumo de água.</p>
+        </div>
 
-    <div class="form-container">
-        <form method="post">
+        <form method="post" class="auth-form" novalidate>
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ next }}">
 
             <div class="form-group">
-                <label for="id_username">E-mail ou telefone</label>
-                {{ form.username }}
+                <label for="id_username" class="form-label">E-mail ou telefone</label>
+                <div class="input-slot">
+                    {{ form.username }}
+                </div>
                 {% if form.username.errors %}
-                    <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.username.errors|join:', ' }}</div>
+                    <div class="field-error" role="alert">{{ form.username.errors|join:', ' }}</div>
                 {% endif %}
             </div>
 
             <div class="form-group">
-                <label for="id_password">Senha</label>
-                {{ form.password }}
+                <label for="id_password" class="form-label">Senha</label>
+                <div class="input-slot">
+                    {{ form.password }}
+                </div>
                 {% if form.password.errors %}
-                    <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.password.errors|join:', ' }}</div>
+                    <div class="field-error" role="alert">{{ form.password.errors|join:', ' }}</div>
                 {% endif %}
             </div>
 
             {% if form.non_field_errors %}
-                <div class="alert danger" style="display:block; margin-bottom:1rem;">{{ form.non_field_errors|join:', ' }}</div>
+                <div class="form-error-banner" role="alert">{{ form.non_field_errors|join:', ' }}</div>
             {% endif %}
 
-            <div class="form-actions">
+            <div class="form-actions auth-actions">
                 <button type="submit" class="btn btn-primary btn-lg">Entrar</button>
                 <a href="{% url 'consumo:cadastro_usuario' %}" class="btn btn-secondary btn-lg">Criar conta</a>
             </div>
         </form>
     </div>
-</div>
+</section>
 {% endblock %}

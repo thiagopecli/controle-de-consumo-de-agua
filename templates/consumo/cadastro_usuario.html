@@ -1,77 +1,97 @@
 {% extends 'consumo/base.html' %}
 
-{% block title %}Criar Conta - Sistema de Controle de Agua{% endblock %}
+{% block title %}Criar Conta - Sistema de Controle de Água{% endblock %}
 
 {% block content %}
-<div class="registrar-leitura-page" style="max-width: 700px; margin: 0 auto;">
-    <h2>Criar conta de acesso</h2>
-    <p>Informe e-mail, nome, sobrenome, telefone e uma senha de 4 a 8 caracteres.</p>
-    <p>Depois do cadastro, o superusuario precisa aprovar seu acesso na tela de admin.</p>
+<section class="auth-page" aria-labelledby="signup-heading">
+    <div class="auth-card auth-card--signup">
+        <div class="auth-header">
+            <img src="/static/img/logo.jpeg" alt="Condomínio Pedra de Inoã" class="auth-logo">
+            <h2 id="signup-heading" class="auth-title">Criar conta de acesso</h2>
+            <p class="auth-subtitle">
+                Informe e-mail, nome, sobrenome, telefone e uma senha de 4 a 8 caracteres.
+            </p>
+            <p class="auth-note">
+                Depois do cadastro, o superusuário precisa aprovar seu acesso na tela de admin.
+            </p>
+        </div>
 
-    <div class="form-container">
-        <form method="post">
+        <form method="post" class="auth-form" novalidate>
             {% csrf_token %}
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="id_email">E-mail</label>
+            <div class="form-group">
+                <label for="id_email" class="form-label">E-mail</label>
+                <div class="input-slot">
                     {{ form.email }}
-                    {% if form.email.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.email.errors|join:', ' }}</div>
-                    {% endif %}
                 </div>
-                <div class="form-group">
-                    <label for="id_telefone_contato">Telefone para contato</label>
+                {% if form.email.errors %}
+                    <div class="field-error" role="alert">{{ form.email.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_telefone_contato" class="form-label">Telefone para contato</label>
+                <div class="input-slot">
                     {{ form.telefone_contato }}
-                    {% if form.telefone_contato.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.telefone_contato.errors|join:', ' }}</div>
-                    {% endif %}
                 </div>
+                {% if form.telefone_contato.errors %}
+                    <div class="field-error" role="alert">{{ form.telefone_contato.errors|join:', ' }}</div>
+                {% endif %}
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="id_first_name">Nome</label>
+            <div class="form-group">
+                <label for="id_first_name" class="form-label">Nome</label>
+                <div class="input-slot">
                     {{ form.first_name }}
-                    {% if form.first_name.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.first_name.errors|join:', ' }}</div>
-                    {% endif %}
                 </div>
-                <div class="form-group">
-                    <label for="id_last_name">Sobrenome</label>
-                    {{ form.last_name }}
-                    {% if form.last_name.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.last_name.errors|join:', ' }}</div>
-                    {% endif %}
-                </div>
+                {% if form.first_name.errors %}
+                    <div class="field-error" role="alert">{{ form.first_name.errors|join:', ' }}</div>
+                {% endif %}
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="id_password1">Senha</label>
+            <div class="form-group">
+                <label for="id_last_name" class="form-label">Sobrenome</label>
+                <div class="input-slot">
+                    {{ form.last_name }}
+                </div>
+                {% if form.last_name.errors %}
+                    <div class="field-error" role="alert">{{ form.last_name.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password1" class="form-label">Senha</label>
+                <div class="input-slot">
                     {{ form.password1 }}
-                    {% if form.password1.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.password1.errors|join:', ' }}</div>
-                    {% endif %}
                 </div>
-                <div class="form-group">
-                    <label for="id_password2">Confirmar senha</label>
+                {% if form.password1.errors %}
+                    <div class="field-error" role="alert">{{ form.password1.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2" class="form-label">Confirmar senha</label>
+                <div class="input-slot">
                     {{ form.password2 }}
-                    {% if form.password2.errors %}
-                        <div class="alert danger" style="display:block; margin-top:0.5rem;">{{ form.password2.errors|join:', ' }}</div>
-                    {% endif %}
                 </div>
+                {% if form.password2.errors %}
+                    <div class="field-error" role="alert">{{ form.password2.errors|join:', ' }}</div>
+                {% endif %}
             </div>
 
             {% if form.non_field_errors %}
-                <div class="alert danger" style="display:block; margin-bottom:1rem;">{{ form.non_field_errors|join:', ' }}</div>
+                <div class="form-error-banner" role="alert">{{ form.non_field_errors|join:', ' }}</div>
             {% endif %}
 
-            <div class="form-actions">
+            <div class="auth-actions auth-actions--stack">
                 <button type="submit" class="btn btn-primary btn-lg">Criar conta</button>
-                <a href="{% url 'consumo:login' %}" class="btn btn-secondary btn-lg">Voltar ao login</a>
             </div>
+
+            <p class="auth-footer-link">
+                Já tem uma conta?
+                <a href="{% url 'consumo:login' %}">Voltar ao login</a>
+            </p>
         </form>
     </div>
-</div>
+</section>
 {% endblock %}

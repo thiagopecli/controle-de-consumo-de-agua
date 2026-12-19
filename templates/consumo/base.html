@@ -3,32 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0891b2">
+    <meta name="theme-color" content="#0284c7">
     <meta name="app-version" content="{{ app_version }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="facebook-domain-verification" content="9dj0wmzg6t1841ilrktu55kjn3jp9x" />
     <title>{% block title %}Sistema de Controle de Consumo de Água{% endblock %}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v={{ app_version }}">
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/static/manifest.webmanifest?v={{ app_version }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="light-theme">
     <div id="updateBanner" class="update-banner" hidden>
         <div class="container update-banner-content">
-            <span>Nova versao disponivel. Atualize para aplicar as melhorias.</span>
+            <span>Nova versão disponível. Atualize para aplicar as melhorias.</span>
             <button id="updateAppButton" type="button" class="btn btn-primary btn-sm">Atualizar agora</button>
         </div>
     </div>
 
-    <nav class="navbar">
-        <div class="container">
+    <nav class="navbar" aria-label="Navegação principal">
+        <div class="container navbar-inner">
             <div class="nav-brand">
-                <h1>Controle de Consumo de Água</h1>
+                <a href="{% if user.is_authenticated and is_admin_user %}{% url 'consumo:dashboard' %}{% elif user.is_authenticated %}{% url 'consumo:registrar_leitura' %}{% else %}{% url 'consumo:login' %}{% endif %}" class="brand-link">
+                    <img src="/static/img/logo.jpeg" alt="Condomínio Pedra de Inoã" class="brand-logo">
+                    <h1>Controle de Consumo de Água</h1>
+                </a>
             </div>
+
             <button class="nav-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Abrir menu" data-open-text="Fechar" data-close-text="Menu">
                 <span class="nav-toggle-icon" aria-hidden="true">
                     <span class="nav-toggle-line"></span>
@@ -37,26 +44,27 @@
                 </span>
                 <span class="nav-toggle-text">Menu</span>
             </button>
+
             <ul class="nav-menu" id="primary-navigation">
                 <li class="nav-close-item">
                     <button class="nav-close" type="button" aria-label="Fechar menu">X</button>
                 </li>
                 {% if user.is_authenticated %}
                     {% if is_admin_user %}
-                        <li><a href="{% url 'consumo:dashboard' %}" class="nav-link">Home</a></li>
-                        <li><a href="{% url 'consumo:listar_hidrometros' %}" class="nav-link">Hidrômetros</a></li>
-                        <li><a href="{% url 'consumo:listar_leituras' %}" class="nav-link">Leituras</a></li>
-                        <li><a href="{% url 'consumo:registrar_leitura' %}" class="nav-link">Registrar Leitura</a></li>
-                        <li><a href="{% url 'consumo:graficos_consumo' %}" class="nav-link">Gráficos Geral</a></li>
+                        <li><a href="{% url 'consumo:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Home</a></li>
+                        <li><a href="{% url 'consumo:listar_hidrometros' %}" class="nav-link {% if 'hidrometro' in request.resolver_match.url_name %}active{% endif %}">Hidrômetros</a></li>
+                        <li><a href="{% url 'consumo:listar_leituras' %}" class="nav-link {% if 'leitura' in request.resolver_match.url_name and request.resolver_match.url_name != 'registrar_leitura' %}active{% endif %}">Leituras</a></li>
+                        <li><a href="{% url 'consumo:registrar_leitura' %}" class="nav-link {% if request.resolver_match.url_name == 'registrar_leitura' %}active{% endif %}">Registrar Leitura</a></li>
+                        <li><a href="{% url 'consumo:graficos_consumo' %}" class="nav-link {% if 'grafico' in request.resolver_match.url_name %}active{% endif %}">Gráficos Geral</a></li>
                         <li><a href="/admin/" class="nav-link">Admin</a></li>
                     {% else %}
-                        <li><a href="{% url 'consumo:registrar_leitura' %}" class="nav-link">Registrar Leitura</a></li>
-                        <li><a href="{% url 'consumo:listar_leituras' %}" class="nav-link">Histórico de Registros</a></li>
+                        <li><a href="{% url 'consumo:registrar_leitura' %}" class="nav-link {% if request.resolver_match.url_name == 'registrar_leitura' %}active{% endif %}">Registrar Leitura</a></li>
+                        <li><a href="{% url 'consumo:listar_leituras' %}" class="nav-link {% if 'leitura' in request.resolver_match.url_name and request.resolver_match.url_name != 'registrar_leitura' %}active{% endif %}">Histórico de Registros</a></li>
                     {% endif %}
-                    <li><a href="{% url 'consumo:logout' %}" class="nav-link">Sair</a></li>
+                    <li><a href="{% url 'consumo:logout' %}" class="nav-link nav-link-muted">Sair</a></li>
                 {% else %}
-                    <li><a href="{% url 'consumo:login' %}" class="nav-link">Entrar</a></li>
-                    <li><a href="{% url 'consumo:cadastro_usuario' %}" class="nav-link">Criar Conta</a></li>
+                    <li><a href="{% url 'consumo:login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">Entrar</a></li>
+                    <li><a href="{% url 'consumo:cadastro_usuario' %}" class="nav-link {% if request.resolver_match.url_name == 'cadastro_usuario' %}active{% endif %}">Criar Conta</a></li>
                 {% endif %}
             </ul>
         </div>
@@ -65,9 +73,11 @@
     <main class="main-content">
         <div class="container">
             {% if messages %}
-                <div class="messages" style="margin-bottom: 1rem;">
+                <div class="messages">
                     {% for message in messages %}
-                        <div class="card" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem;">{{ message }}</div>
+                        <div class="alert-card {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                            {{ message }}
+                        </div>
                     {% endfor %}
                 </div>
             {% endif %}
@@ -76,7 +86,7 @@
     </main>
 
     <footer class="footer">
-        <div class="container">
+        <div class="container footer-inner">
             <p>&copy; 2026 Condomínio Pedra de Inoã</p>
             <p>Desenvolvido por <a href="https://www.linkedin.com/in/thiagodossantospereira/" target="_blank" rel="noopener">Thiago</a></p>
         </div>
